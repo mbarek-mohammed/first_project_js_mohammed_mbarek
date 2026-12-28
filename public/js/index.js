@@ -277,6 +277,28 @@ function validPassword(password) {
 }
 
 
+function askValid(message, validation, errorMessage) {
+
+    while (true) {
+
+        let value = getInput(message);
+
+        if (value === null) {
+            return null;
+        }
+
+        let result = validation(value);
+
+        if (result !== false) {
+            return result;
+        }
+
+        alert(errorMessage);
+
+    }
+
+}
+
 function getAmount(message) {
 
     return askValid(message,value => {
