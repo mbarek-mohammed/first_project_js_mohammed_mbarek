@@ -21,7 +21,31 @@ class Account {
     CheckEmail() {
         return db.some(account => account.email === this.email);
     }
+    AddHistory(type, amount, details) {
 
+        this.history.push({ type: type, amount: amount,details: details,date: new Date().toLocaleString()});
+
+    }
+
+    WithdrawMoney(amount) {
+
+        if (amount <= 0) {
+            alert("Amount must be greater than zero");
+            return;
+        }
+
+        if (amount > this.balance) {
+            alert("Insufficient balance!");
+            return;
+        }
+
+        this.balance -= amount;
+
+        this.AddHistory("Withdrawal", amount,"Money withdrawn from account");
+
+        alert("Withdrawal successful!");
+
+    }
   
 
 }
@@ -126,6 +150,18 @@ function signing() {
 }
 
 
+function getInput(message) {
+
+    let value = prompt(message);
+
+    if (value === null || value.trim().toLowerCase() === "exit") {
+        return null;
+    }
+
+    return value;
+
+}
+
 function login() {
 
     let em = getInput("Enter your email:");
@@ -212,7 +248,11 @@ function changePassword() {
 
 }
 
+function validPassword(password) {
 
+    return (password === password.trim() && !/\s/.test(password) && password.length >= 7 && /[@#\-+*/]/.test(password));
+
+}
 function bankingServices(user) {
 
     let choice;
@@ -315,61 +355,29 @@ function bankingServices(user) {
 function mainMenu() {
 
     let choice;
-
     while (true) {
-
         choice = prompt( "========== MAIN MENU ==========\n" +"1. Sign Up\n" +"2. Login\n" +"3. Change Password\n" +"4. exit\n\n" +"Choose an option:");
-
-
         if (choice === null) {
-            alert("Goodbye!");
+            alert("bslama");
             break;
         }
-
-
         choice = choice.trim().toLowerCase();
-
-
         if (choice === "exit" || choice === "4") {
-
-            alert("Thank you for using our bank. Goodbye!");
+            alert("Thank you for using our bank. bslama");
             break;
-
         }
-
-
-
         else if (choice === "1" || choice === "sign up") {
-
             signing();
-
-        }
-
-
-
-        else if (choice === "2" || choice === "login") {
-
+        }else if (choice === "2" || choice === "login") {
             login();
-
         }
-
-
-
         else if (choice === "3" || choice === "change password") {
-
             changePassword();
-
         }
-
-
         else {
-
             alert("Invalid choice! Try again.");
-
         }
-
     }
-
 }
 
 mainMenu();
