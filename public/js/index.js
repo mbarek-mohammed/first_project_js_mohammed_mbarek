@@ -1,178 +1,378 @@
 
+let db = [];
 
 class Account {
+
     constructor(nom, email, age, password, password_confirmed) {
+
         this.nom = nom;
         this.email = email;
         this.age = age;
         this.password = password;
         this.password_confirmed = password_confirmed;
+
         this.balance = 0;
+
+        this.loans = [];
+        this.investments = [];
+        this.history = [];
     }
 
     CheckEmail() {
         return db.some(account => account.email === this.email);
     }
+
+  
+
 }
 
-let db = [];
 
 
 function signing() {
 
-    let nom = prompt("Enter your full name:");
 
-    if (nom === null || nom !== nom.trim()) {
-        alert("Name makhasoch ybda ola ysali with spaces");
-        return;
-    }
+    let nom = askValid("Enter your full name:", value => {
 
-    if (nom.replaceAll(" ", "").length < 5) {
-        alert("Name must contain at least 5 characters");
-        return;
-    }
+            if (value !== value.trim()) {
+                return false;
+            }
 
-    if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(nom)) {
-        alert("Name must contain only letters and single spaces");
-        return;
-    }
+            if (value.replaceAll(" ", "").length < 5) {
+                return false;
+            }
 
-    if (!nom.split(" ").every(word =>
-        word[0] === word[0].toUpperCase() &&
-        word.slice(1) === word.slice(1).toLowerCase()
-    )) {
-        alert("Each word must start with a capital letter");
-        return;
-    }
+            if (!/^[A-Z][a-z]*(?: [A-Z][a-z]*)*$/.test(value)) {
+                return false;
+            }
 
-    let em = prompt("Enter your email:");
+            return value;
 
-    if (em === null || em !== em.trim()) {
-        alert("Email must not start or end with spaces");
-        return;
-    }
+        }, "Invalid name! Use capital letters at the beginning of each word.");
 
-    em = em.toLowerCase();
+    if (nom === null) return;
 
-    if (em.includes(" ")) {
-        alert("Email must not contain spaces");
-        return;
-    }
 
-    if (em.replaceAll(" ", "").length < 10) {
-        alert("Email must contain at least 10 characters");
-        return;
-    }
+    let em = askValid("Enter your email:",value => {
 
-    if ((em.match(/@/g) || []).length !== 1) {
-        alert("Email must contain exactly one @");
-        return;
-    }
+            if (value !== value.trim()) {
+                return false;
+            }
 
-    if (db.some(account => account.email === em)) {
-        alert("This email already exists");
-        return;
-    }
+            value = value.toLowerCase();
 
-    let age = prompt("Enter your age:");
+            if (value.includes(" ")) {
+                return false;
+            }
 
-    if (age === null || !/^\d{1,2}$/.test(age)) {
-        alert("Age must contain only 1 or 2 digits");
-        return;
-    }
+            if (value.length < 10) {
+                return false;
+            }
 
-    let pas = prompt("Enter your password:");
+            if ((value.match(/@/g) || []).length !== 1) {
+                return false;
+            }
 
-    if (pas === null || pas !== pas.trim()) {
-        alert("Password must not start or end with spaces");
-        return;
-    }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                return false;
+            }
 
-    if (pas.includes(" ")) {
-        alert("Password must not contain spaces");
-        return;
-    }
+            if (db.some(account => account.email === value)) {
+                return false;
+            }
 
-    if (pas.length < 7) {
-        alert("Password must contain at least 7 characters");
-        return;
-    }
+            return value;
 
-    if (!/[@#\-+*/]/.test(pas)) {
-        alert("Password must contain at least one special character");
-        return;
-    }
+        },"Invalid or already registered email!");
 
-    let password_confirmed = prompt("Confirm your password:");
+    if (em === null) return;
+
+
+
+    let age = askValid("Enter your age:",value => {
+        if (!/^\d{1,2}$/.test(value)) {return false;}return value;},
+         "Age must contain only 1 or 2 digits.");
+
+    if (age === null) return;
+
+
+    let pas = askValid( "Enter your password:", value => {return validPassword(value) ? value : false;},"Password must contain at least 7 characters, one special character (@ # - + * /), and no spaces.");
+
+    if (pas === null) return;
+
+
+    let password_confirmed = getInput(
+        "Confirm your password:"
+    );
+
+    if (password_confirmed === null) return;
 
     if (password_confirmed !== pas) {
-        alert("Passwords do not match! Signup cancelled.");
+
+        alert("Incorrect confirmation! Signup cancelled.");
         return;
+
     }
 
-    let newAccount = new Account(
-        nom,
-        em,
-        age,
-        pas,
-        password_confirmed
-    );
+    let newAccount = new Account(nom,em,age, pas, password_confirmed);
 
     db.push(newAccount);
 
+    newAccount.AddHistory("Account creation", 0,"Bank account created");
+
     alert("Account created successfully!");
 
-    console.log("Database:", db);
+    console.log("New account created:", newAccount.nom);
+
 }
 
 
+function login() {
 
+    let em = getInput("Enter your email:");
+
+    if (em === null) return;
+
+    em = em.trim().toLowerCase();
+
+    let user = db.find(account => account.email === em);
+
+    if (!user) {
+
+        alert("Email does not exist!");
+        return;
+
+    }
+
+
+
+    let pas = getInput("Enter your password:");
+
+    if (pas === null) return;
+
+    if (user.password !== pas) {
+
+        alert("Incorrect password!");
+        return;
+
+    }
+    user.LoginUpdates();
+
+    alert( "Welcome " + user.nom + "\nYour balance: " + user.balance.toFixed(2) + " DH");
+
+    console.log("Welcome:", user.nom);
+
+    bankingServices(user);
+
+}
+
+
+function changePassword() {
+
+    let em = getInput("Enter your registered email:");
+
+    if (em === null) return;
+
+    em = em.trim().toLowerCase();
+
+    let user = db.find(
+        account => account.email === em
+    );
+
+    if (!user) {
+
+        alert("Email does not exist!");
+        return;
+
+    }
+
+
+    let newPassword = askValid("Enter your new password:", value => {return validPassword(value) ? value : false;},"Password must contain at least 7 characters, a special character and no spaces.");
+
+    if (newPassword === null) return;
+
+
+    let confirmation = getInput("Confirm your new password:");
+
+    if (confirmation === null) return;
+
+    if (newPassword !== confirmation) {
+
+        alert("Passwords do not match!");
+        return;
+
+    }
+
+
+    user.password = newPassword;
+    user.password_confirmed = confirmation;
+
+    user.AddHistory("Password change",0,"Password changed successfully");
+
+    alert("Password changed successfully!");
+
+}
+
+
+function bankingServices(user) {
+
+    let choice;
+
+    while (true) {
+
+        choice = prompt("========== BANK SERVICES ==========\n" +"1. Balance\n" +"2. Withdraw Money\n" +"3. Deposit Money\n" +"4. Take a Loan\n" +"5. Invest\n" +"6. History\n" +"7. Logout\n\n" +"Your choice (or type exit):");
+
+
+        if (choice === null || choice.trim().toLowerCase() === "exit") {
+
+            alert("Returning to main menu...");
+            return;
+
+        }
+
+
+        if (choice === "1") {
+
+            alert(
+                "Your current balance is: " +
+                user.balance.toFixed(2) + " DH"
+            );
+
+        }
+
+
+        else if (choice === "2") {
+
+            let amount = getAmount("Enter the amount to withdraw:");
+
+            if (amount === null) continue;
+
+            user.WithdrawMoney(amount);
+
+        }
+
+        else if (choice === "3") {
+
+            let amount = getAmount("Enter the amount to deposit (maximum 1000 DH):");
+            if (amount === null) continue;
+            user.DepositMoney(amount);
+
+        }
+
+        else if (choice === "4") {
+
+            let maxLoan = user.balance * 0.20;
+
+            if (maxLoan <= 0) {
+                alert("You cannot take a loan with zero balance.");
+                continue;
+            }
+
+            let amount = getAmount("Maximum loan: " + maxLoan.toFixed(2) +" DH\nEnter the amount you want:");
+
+            if (amount === null) continue;
+
+            user.TakeLoan(amount);
+
+        }
+        else if (choice === "5") {
+
+            let amount = getAmount("Your balance: " + user.balance.toFixed(2) +" DH\nEnter the amount to invest:");
+
+            if (amount === null) continue;
+
+            user.Invest(amount);
+
+        }
+        else if (choice === "6") {
+
+            user.History();
+
+        }
+
+        else if (choice === "7") {
+
+            alert("You have successfully logged out!");
+
+            return;
+
+        }
+
+
+        else {
+
+            alert("Invalid option! Please try again.");
+
+        }
+
+
+        console.log("Current balance:",user.balance.toFixed(2),"DH");
+
+    }
+
+}
 
 
 function mainMenu() {
 
     let choice;
 
-    do {
-        choice = prompt(
-            "===== MAIN MENU =====\n" +
-            "1. Sign Up\n" +
-            "2. logging in\n" +
-            "3. changing the password\n" +
-            "4. exit\n\n" +
-            "Choose an option:"
-        );
+    while (true) {
 
-        if (choice === null ) {
-            continue;
-        }
+        choice = prompt( "========== MAIN MENU ==========\n" +"1. Sign Up\n" +"2. Login\n" +"3. Change Password\n" +"4. exit\n\n" +"Choose an option:");
 
-        if (choice === "1" || choice.toLowerCase() === "sign up") {
-            signing();
-        }
 
-        else if (choice === "2" || choice.toLowerCase() === "login") {
-            login();
-        }
-
-        else if (choice === "3" || choice.toLowerCase() === "exit") {
+        if (choice === null) {
             alert("Goodbye!");
             break;
         }
 
-        else {
-            alert("Invalid option!");
+
+        choice = choice.trim().toLowerCase();
+
+
+        if (choice === "exit" || choice === "4") {
+
+            alert("Thank you for using our bank. Goodbye!");
+            break;
+
         }
 
-    } while (true);
+
+
+        else if (choice === "1" || choice === "sign up") {
+
+            signing();
+
+        }
+
+
+
+        else if (choice === "2" || choice === "login") {
+
+            login();
+
+        }
+
+
+
+        else if (choice === "3" || choice === "change password") {
+
+            changePassword();
+
+        }
+
+
+        else {
+
+            alert("Invalid choice! Try again.");
+
+        }
+
+    }
+
 }
 
 mainMenu();
-
-
-
-
-
 
 
 
