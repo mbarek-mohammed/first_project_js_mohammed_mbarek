@@ -69,7 +69,48 @@ class Account {
         alert("Deposit successful!");
 
     }
-     
+      LoginUpdates() {
+
+        this.loans.forEach(loan => {
+
+            if (loan.remaining > 0 && this.balance > 0) {
+
+                let payment = Math.min(
+                    loan.installment,
+                    loan.remaining,
+                    this.balance
+                );
+
+                this.balance -= payment;
+                loan.remaining -= payment;
+
+                this.AddHistory("Loan repayment",payment,"Remaining loan: " + loan.remaining + " DH" );
+
+            }
+
+        });
+
+        this.investments.forEach(investment => {
+
+            let remaining = investment.target - investment.paidOut;
+
+            if (remaining > 0) {
+
+                let payment = Math.min(
+                    investment.installment,
+                    remaining
+                );
+
+                this.balance += payment;
+                investment.paidOut += payment;
+
+                this.AddHistory("Investment return",payment,"Total received: " + investment.paidOut + " DH");
+
+            }
+
+        });
+
+    }
 
     History() {
 
