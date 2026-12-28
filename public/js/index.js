@@ -46,7 +46,29 @@ class Account {
         alert("Withdrawal successful!");
 
     }
-  
+   DepositMoney(amount) {
+
+        if (amount <= 0) {
+            alert("Amount must be greater than zero");
+            return;
+        }
+
+        if (amount > 1000) {
+            alert("You cannot deposit more than 1000 DH");
+            return;
+        }
+
+        this.balance += amount;
+
+        this.AddHistory(
+            "Deposit",
+            amount,
+            "Money deposited into account"
+        );
+
+        alert("Deposit successful!");
+
+    }
 
 }
 
@@ -253,6 +275,28 @@ function validPassword(password) {
     return (password === password.trim() && !/\s/.test(password) && password.length >= 7 && /[@#\-+*/]/.test(password));
 
 }
+
+
+function getAmount(message) {
+
+    return askValid(message,value => {
+
+            if (!/^\d+(\.\d{1,2})?$/.test(value)) {
+                return false;
+            }
+
+            let amount = Number(value);
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                return false;
+            }
+
+            return amount;
+
+        },"Enter a valid amount kber mn zero.");
+
+}
+
 function bankingServices(user) {
 
     let choice;
