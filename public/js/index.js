@@ -69,6 +69,27 @@ class Account {
         alert("Deposit successful!");
 
     }
+     
+
+    History() {
+
+        if (this.history.length === 0) {
+
+            console.log("No transactions yet.");
+            alert("No transactions yet.");
+            return;
+
+        }
+
+        console.log("========== TRANSACTION HISTORY ==========");
+
+        this.history.forEach((transaction, index) => {
+
+            console.log("Transaction:", index + 1,"\nType:", transaction.type,"\nAmount:", transaction.amount, "DH","\nDetails:", transaction.details,"\nDate:", transaction.date,"\n--------------------------------");
+
+        });
+
+    }
 
 }
 
