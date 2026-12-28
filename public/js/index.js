@@ -64,6 +64,29 @@ class Account {
         this.AddHistory( "Loan",amount,"Loan received. Total repayment: " + (amount * 1.20) + " DH");
         alert("Loan accepted!\n" + "You received: " + amount + " DH\n" +"Total repayment: " + (amount * 1.20) + " DH");
     }
+     Invest(amount) {
+        if (amount <= 0) {
+            alert("Amount must be greater than zero");
+            return;
+        }
+        if (amount > this.balance) {
+            alert("Insufficient balance!");
+            return;
+        }
+        this.balance -= amount;
+        this.investments.push({
+            principal: amount,
+            target: amount * 1.20,
+            installment: amount * 0.20,
+            paidOut: 0
+        });
+        this.AddHistory(
+            "Investment",
+            amount,
+            "Money invested"
+        );
+        alert( "Investment successful!\n" +"Investment: " + amount + " DH\n" +"Maximum return: " + (amount * 1.20) + " DH");
+    }
       LoginUpdates() {
         this.loans.forEach(loan => {
             if (loan.remaining > 0 && this.balance > 0) {
